@@ -47,13 +47,13 @@
     // audience-card buttons (and shared links like basqah.net/#join-farmer) open the form on the right type
     function fromHash() {
       var m = /^#join-(farmer|investor|partner)$/.exec(location.hash);
-      if (m) { card.classList.remove('sent'); setType(m[1]); }
+      if (m) { form.classList.remove('ok'); setType(m[1]); }
       return !!m;
     }
     document.querySelectorAll('[data-join]').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        card.classList.remove('sent');
+        form.classList.remove('ok');
         setType(a.getAttribute('data-join'));
         history.replaceState(null, '', '#join-' + a.getAttribute('data-join'));
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -65,6 +65,7 @@
 
     // digits: accept Arabic-Indic numerals, strip +966 / leading 0
     function latin(s) { return String(s).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; }); }
+    form.addEventListener('input', function () { form.classList.remove('ok'); });
     var phone = document.getElementById('jfPhone');
     phone.addEventListener('input', function () {
       var v = latin(phone.value).replace(/[^0-9]/g, '');
@@ -101,7 +102,7 @@
         data.email = F.email.value.trim(); data.organization = F.organization.value.trim(); data.message = F.message.value.trim();
       }
 
-      form.classList.add('busy'); form.classList.remove('failed');
+      form.classList.add('busy'); form.classList.remove('failed', 'ok');
       form.querySelector('.jf-submit').disabled = true;
       function done(ok) {
         form.classList.remove('busy'); form.querySelector('.jf-submit').disabled = false;
@@ -110,8 +111,7 @@
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ event: 'basqah_signup', signup_type: t });
         var keep = t; form.reset(); setType(keep);
-        card.classList.add('sent');
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.classList.add('ok');
       }
 
       if (!JOIN_ENDPOINT) {
@@ -127,7 +127,6 @@
         .catch(function () { done(false); });
     });
 
-    card.querySelector('.jf-again').addEventListener('click', function () { card.classList.remove('sent'); F.name.focus(); });
   })();
 
   // nav: transparent over the hero, solid light bar after it
